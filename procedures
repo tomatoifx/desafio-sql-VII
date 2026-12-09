@@ -1,0 +1,55 @@
+USE ecommerce;
+
+DELIMITER $$
+
+CREATE PROCEDURE realizar_pedido(
+    IN p_id_produto INT,
+    IN p_quantidade INT,
+    IN p_id_pedido INT
+)
+BEGIN
+
+    -- Tratamento de erros
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        ROLLBACK;
+
+        SELECT 'Erro na transação! Alterações desfeitas.'
+        AS mensagem;
+    END;
+
+    -- Iniciar transação
+    START TRANSACTION;
+
+    -- Verificar se existe estoque suficiente
+    IF (
+        SELECT quantidade_estoque
+        FROM produtos
+        WHERE id_produto = p_id_produto
+    ) < p_quantidade THEN
+
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Estoque insuficiente!';
+
+    END IF;
+
+    -- Atualizar estoque
+    UPDATE produtos
+    SET quantidade_estoque =
+        quantidade_estoque - p_quantidade
+    WHERE id_produto = p_id_produto;
+
+    -- Atualizar pedido
+    UPDATE pedidos
+    SET status = 'PROCESSANDO'
+    WHERE id_pedido = p_id_pedido;
+
+    -- Confirmar transação
+    COMMIT;
+
+    SELECT 'Pedido realizado com sucesso!'
+    AS mensagem;
+
+END $$
+
+DELIMITER ;
