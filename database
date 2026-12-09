@@ -1,0 +1,31 @@
+-- Selecionar o banco de dados
+USE ecommerce;
+
+-- Desabilitar o autocommit
+SET autocommit = 0;
+
+-- Iniciar a transação
+START TRANSACTION;
+
+-- Atualizar o estoque de um produto
+UPDATE produtos
+SET quantidade_estoque = quantidade_estoque - 2
+WHERE id_produto = 1;
+
+-- Atualizar o status do pedido
+UPDATE pedidos
+SET status = 'PAGO'
+WHERE id_pedido = 1;
+
+-- Consultar os dados modificados
+SELECT * FROM produtos
+WHERE id_produto = 1;
+
+SELECT * FROM pedidos
+WHERE id_pedido = 1;
+
+-- Confirmar as alterações
+COMMIT;
+
+-- Reativar o autocommit
+SET autocommit = 1;
