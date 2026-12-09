@@ -1,0 +1,29 @@
+USE ecommerce;
+
+SET autocommit = 0;
+
+START TRANSACTION;
+
+-- Primeira alteração
+UPDATE produtos
+SET quantidade_estoque = quantidade_estoque - 1
+WHERE id_produto = 1;
+
+-- Criar um ponto de salvamento
+SAVEPOINT ponto_1;
+
+-- Segunda alteração
+UPDATE produtos
+SET quantidade_estoque = quantidade_estoque - 5
+WHERE id_produto = 2;
+
+-- Consultar os produtos
+SELECT * FROM produtos;
+
+-- Desfazer somente a segunda alteração
+ROLLBACK TO SAVEPOINT ponto_1;
+
+-- Confirmar a primeira alteração
+COMMIT;
+
+SET autocommit = 1;
